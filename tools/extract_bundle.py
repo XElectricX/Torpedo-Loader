@@ -34,8 +34,25 @@ def read_7bit_str(buf: bytes, pos: int) -> tuple[str, int]:
     return s, pos + length
 
 
+LAUNCHER_SIGNATURE = b"TORPEDO_LOADER_LAUNCHER_SIGNATURE_V1"
+
+
 def extract_bundle(exe_path: Path, out_dir: Path) -> None:
     data = exe_path.read_bytes()
+    if LAUNCHER_SIGNATURE in data:
+        orig_exe = exe_path.with_name("Torpedia.orig.exe")
+        if orig_exe.exists():
+            print(
+                f"Detected Torpedo Loader shim at {exe_path}; "
+                f"using original game binary {orig_exe} instead."
+            )
+            exe_path = orig_exe
+            data = exe_path.read_bytes()
+        else:
+            raise RuntimeError(
+                f"{exe_path} is the Torpedo Loader launcher shim, and Torpedia.orig.exe was not found next to it."
+            )
+
     sig_pos = data.find(BUNDLE_SIGNATURE)
     if sig_pos < 8:
         raise RuntimeError(f".NET single-file bundle signature not found in {exe_path}")
