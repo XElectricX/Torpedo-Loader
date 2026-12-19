@@ -1,0 +1,11 @@
+#include "resource.h"
+#include <windows.h>
+
+/* Application manifest (Common Controls v6 + asInvoker + DPI awareness) */
+1 RT_MANIFEST "app.manifest"
+
+/* Embedded Torpedo Loader payload files (passed via /I include dirs to rc.exe) */
+IDR_LAUNCHER_EXE      RCDATA "TorpediaModded.exe"
+IDR_LOADER_DLL        RCDATA "TorpediaModLoader.dll"
+IDR_HARMONY_DLL       RCDATA "0Harmony.dll"
+IDR_HARMONY_LICENSE   RCDATA "0Harmony.LICENSE.txt"

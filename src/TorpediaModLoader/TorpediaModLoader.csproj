@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TorpediaModLoader</AssemblyName>
+    <RootNamespace>Torpedia.ModLoader</RootNamespace>
+    <Version>1</Version>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Compile directly against the installed .NET 10 shared framework so Torpedia.dll (net10.0) references match 10.0.0.0 -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NoStdLib>true</NoStdLib>
+    <DisableStandardFrameworkResolution>true</DisableStandardFrameworkResolution>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <!-- Auto-detect the installed Microsoft.NETCore.App 10.0.* runtime directory across Windows, Linux, and macOS -->
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and '$(DOTNET_ROOT)' != '' and Exists('$(DOTNET_ROOT)/shared/Microsoft.NETCore.App')">$(DOTNET_ROOT)/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('C:\Program Files\dotnet\shared\Microsoft.NETCore.App')">C:\Program Files\dotnet\shared\Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/usr/share/dotnet/shared/Microsoft.NETCore.App')">/usr/share/dotnet/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/usr/lib/dotnet/shared/Microsoft.NETCore.App')">/usr/lib/dotnet/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/usr/local/share/dotnet/shared/Microsoft.NETCore.App')">/usr/local/share/dotnet/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/opt/homebrew/opt/dotnet/libexec/shared/Microsoft.NETCore.App')">/opt/homebrew/opt/dotnet/libexec/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_Net10DirCount Condition="'$(Net10RuntimeDir)' == '' and '$(_DotNetSharedAppRoot)' != '' and Exists('$(_DotNetSharedAppRoot)')">$([System.IO.Directory]::GetDirectories('$(_DotNetSharedAppRoot)', '10.0.*').Length)</_Net10DirCount>
+    <_Net10LastIndex Condition="'$(Net10RuntimeDir)' == '' and '$(_Net10DirCount)' != '' and $(_Net10DirCount) &gt; 0">$([MSBuild]::Subtract($(_Net10DirCount), 1))</_Net10LastIndex>
+    <Net10RuntimeDir Condition="'$(Net10RuntimeDir)' == '' and '$(_Net10LastIndex)' != ''">$([System.IO.Directory]::GetDirectories('$(_DotNetSharedAppRoot)', '10.0.*')[$(_Net10LastIndex)])</Net10RuntimeDir>
+    <ExtractedGameDir Condition="'$(ExtractedGameDir)' == ''">$(MSBuildThisFileDirectory)..\..\extracted</ExtractedGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Explicit .NET 10 BCL runtime assemblies for fast MSBuild resolution (<2s instead of wildcard scan) -->
+    <Reference Include="$(Net10RuntimeDir)\System.Private.CoreLib.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.Extensions.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.Loader.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.InteropServices.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Console.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Collections.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Linq.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.IO.FileSystem.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.Emit.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.Emit.ILGeneration.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.Emit.Lightweight.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.Primitives.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Threading.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\netstandard.dll" Private="false" />
+
+    <!-- Harmony 2.4.3 (official net10.0 build) -->
+    <Reference Include="$(MSBuildThisFileDirectory)..\..\lib\net10.0\0Harmony.dll">
+      <Private>true</Private>
+    </Reference>
+
+    <!-- Torpedia & Brutal engine assemblies -->
+    <Reference Include="$(ExtractedGameDir)\Torpedia.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(ExtractedGameDir)\Brutal.Logging.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(ExtractedGameDir)\Brutal.ImGui.Abstractions.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(ExtractedGameDir)\Microsoft.Extensions.Logging.Abstractions.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

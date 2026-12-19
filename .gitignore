@@ -1,0 +1,26 @@
+# Local copy of Torpedia game installation & extracted binaries
+/Torpedia/
+/extracted/
+/dist/
+/mods/
+/.test_stage2/
+/.test_installer/
+
+# Local sandboxed .NET CLI home / package cache
+/.dotnet_home/
+/.nuget/
+NuGet/
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Temporary / test logs
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db

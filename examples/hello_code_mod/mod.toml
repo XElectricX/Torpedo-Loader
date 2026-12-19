@@ -1,0 +1,7 @@
+id = "hello_code_mod"
+name = "Hello Code Mod"
+version = "1.0.0"
+author = "TorpediaModLoader"
+description = "Example C# code mod demonstrating Harmony patching and custom console commands."
+required_game_version = ">= 0.1.6021"
+assets = []

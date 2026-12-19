@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\sdk\Torpedia.ModSdk.props" />
+
+  <PropertyGroup>
+    <ModId>hello_code_mod</ModId>
+    <AssemblyName>HelloCodeMod</AssemblyName>
+    <RootNamespace>HelloCodeMod</RootNamespace>
+    <Version>1</Version>
+  </PropertyGroup>
+
+  <Import Project="..\..\sdk\Torpedia.ModSdk.targets" />
+</Project>

@@ -1,0 +1,49 @@
+<Project>
+  <!--
+    Torpedia.ModSdk.props
+    Import this file at the TOP of any C# mod's .csproj (before your own <PropertyGroup>).
+    It configures .NET 10 compilation settings and locates extracted game assemblies automatically.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!--
+      Torpedia.dll was compiled against .NET 10 (System.Runtime 10.0.0.0).
+      Disabling implicit .NET 8 framework references lets us compile directly against the
+      installed .NET 10 shared framework (Net10RuntimeDir below) with zero version mismatches,
+      even when building with the .NET 8 SDK.
+    -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NoStdLib>true</NoStdLib>
+    <DisableStandardFrameworkResolution>true</DisableStandardFrameworkResolution>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+
+    <!-- Default paths to extracted game DLLs, TorpediaModLoader.dll, and 0Harmony.dll -->
+    <TorpediaRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</TorpediaRepoRoot>
+    <ExtractedGameDir Condition="'$(ExtractedGameDir)' == ''">$(TorpediaRepoRoot)\extracted</ExtractedGameDir>
+    <TorpediaModLoaderDll Condition="'$(TorpediaModLoaderDll)' == ''">$(TorpediaRepoRoot)\src\TorpediaModLoader\bin\Release\net8.0\TorpediaModLoader.dll</TorpediaModLoaderDll>
+    <TorpediaHarmonyDll Condition="'$(TorpediaHarmonyDll)' == ''">$(TorpediaRepoRoot)\lib\net10.0\0Harmony.dll</TorpediaHarmonyDll>
+
+    <!-- Auto-detect the latest installed Microsoft.NETCore.App 10.0.* runtime directory across Windows, Linux, and macOS -->
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and '$(DOTNET_ROOT)' != '' and Exists('$(DOTNET_ROOT)/shared/Microsoft.NETCore.App')">$(DOTNET_ROOT)/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('C:\Program Files\dotnet\shared\Microsoft.NETCore.App')">C:\Program Files\dotnet\shared\Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/usr/share/dotnet/shared/Microsoft.NETCore.App')">/usr/share/dotnet/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/usr/lib/dotnet/shared/Microsoft.NETCore.App')">/usr/lib/dotnet/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/usr/local/share/dotnet/shared/Microsoft.NETCore.App')">/usr/local/share/dotnet/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_DotNetSharedAppRoot Condition="'$(_DotNetSharedAppRoot)' == '' and Exists('/opt/homebrew/opt/dotnet/libexec/shared/Microsoft.NETCore.App')">/opt/homebrew/opt/dotnet/libexec/shared/Microsoft.NETCore.App</_DotNetSharedAppRoot>
+    <_Net10DirCount Condition="'$(Net10RuntimeDir)' == '' and '$(_DotNetSharedAppRoot)' != '' and Exists('$(_DotNetSharedAppRoot)')">$([System.IO.Directory]::GetDirectories('$(_DotNetSharedAppRoot)', '10.0.*').Length)</_Net10DirCount>
+    <_Net10LastIndex Condition="'$(Net10RuntimeDir)' == '' and '$(_Net10DirCount)' != '' and $(_Net10DirCount) &gt; 0">$([MSBuild]::Subtract($(_Net10DirCount), 1))</_Net10LastIndex>
+    <Net10RuntimeDir Condition="'$(Net10RuntimeDir)' == '' and '$(_Net10LastIndex)' != ''">$([System.IO.Directory]::GetDirectories('$(_DotNetSharedAppRoot)', '10.0.*')[$(_Net10LastIndex)])</Net10RuntimeDir>
+
+    <!-- Default output locations for staged mod packages (dist/<ModId>/) and live deployment (-p:DeployMod=true) -->
+    <ModStageRoot Condition="'$(ModStageRoot)' == ''">$(TorpediaRepoRoot)\dist</ModStageRoot>
+    <TorpediaModsDir Condition="'$(TorpediaModsDir)' == '' and '$(USERPROFILE)' != ''">$(USERPROFILE)\Documents\My Games\Torpedia\Mods</TorpediaModsDir>
+    <TorpediaModsDir Condition="'$(TorpediaModsDir)' == '' and '$(HOME)' != ''">$(HOME)/Documents/My Games/Torpedia/Mods</TorpediaModsDir>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,120 @@
+<Project>
+  <!--
+    Torpedia.ModSdk.targets
+    Import this file at the BOTTOM of any C# mod's .csproj.
+    It adds compile-time references to .NET 10, Harmony, TorpediaModLoader, and Torpedia/BRUTAL
+    engine DLLs (with Private="false" so game/runtime DLLs are NOT copied into your mod folder),
+    and automatically packages your built mod into dist/<ModId>/.
+  -->
+  <Target Name="ValidateTorpediaSdkPaths" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(Net10RuntimeDir)' == '' or !Exists('$(Net10RuntimeDir)\System.Private.CoreLib.dll')"
+           Text="Torpedia.ModSdk could not find an installed .NET 10 runtime under '$(_DotNetSharedAppRoot)'. Pass -p:Net10RuntimeDir=... explicitly." />
+    <Error Condition="!Exists('$(ExtractedGameDir)\Torpedia.dll')"
+           Text="Torpedia.ModSdk could not find '$(ExtractedGameDir)\Torpedia.dll'. Run 'python tools/extract_bundle.py' first." />
+    <Error Condition="!Exists('$(TorpediaModLoaderDll)')"
+           Text="Torpedia.ModSdk could not find '$(TorpediaModLoaderDll)'. Run '.\tools\build_and_deploy.ps1' first to build TorpediaModLoader.dll." />
+  </Target>
+
+  <ItemGroup>
+    <!-- Core .NET 10 BCL runtime references (Private="false" means compile-time only; already present at runtime) -->
+    <Reference Include="$(Net10RuntimeDir)\System.Private.CoreLib.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.Extensions.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Runtime.InteropServices.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Console.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Collections.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Collections.Concurrent.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Linq.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Memory.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.IO.FileSystem.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.ObjectModel.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Reflection.Primitives.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Text.RegularExpressions.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Threading.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\System.Xml.XDocument.dll" Private="false" />
+    <Reference Include="$(Net10RuntimeDir)\netstandard.dll" Private="false" />
+
+    <!-- Mod Loader SDK & Harmony 2.4.3 (loaded by TorpediaModLoader from <GameDir>\ModLoader\) -->
+    <Reference Include="$(TorpediaModLoaderDll)" Private="false" />
+    <Reference Include="$(TorpediaHarmonyDll)" Private="false" />
+
+    <!-- Torpedia & BRUTAL engine assemblies (bundled inside Torpedia.exe at runtime) -->
+    <Reference Include="$(ExtractedGameDir)\Torpedia.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Core.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Collections.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Maths.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Numerics.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Strings.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Glfw.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.ImGui.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.ImGui.Abstractions.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.ImGui.Extensions.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Logging.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\Brutal.Box2D.dll" Private="false" />
+    <Reference Include="$(ExtractedGameDir)\CommunityToolkit.HighPerformance.dll" Private="false" />
+  </ItemGroup>
+
+  <!--
+    Automatically stages a ready-to-install Torpedia mod folder under dist\<ModId>\ after every build,
+    copying mod.toml, optional preview.png, Data\, Shaders\, and placing your compiled DLL(s) in Assemblies\.
+  -->
+  <Target Name="StageTorpediaModPackage" AfterTargets="Build" Condition="'$(ModId)' != ''">
+    <PropertyGroup>
+      <_ModStageDir>$(ModStageRoot)\$(ModId)</_ModStageDir>
+      <_ModStageAsmDir>$(_ModStageDir)\Assemblies</_ModStageAsmDir>
+    </PropertyGroup>
+
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\mod.toml')"
+           Text="Mod project '$(MSBuildProjectName)' defines ModId='$(ModId)' but is missing '$(MSBuildProjectDirectory)\mod.toml'." />
+
+    <MakeDir Directories="$(_ModStageDir);$(_ModStageAsmDir)" />
+
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\mod.toml"
+          DestinationFolder="$(_ModStageDir)"
+          SkipUnchangedFiles="true" />
+
+    <Copy Condition="Exists('$(MSBuildProjectDirectory)\preview.png')"
+          SourceFiles="$(MSBuildProjectDirectory)\preview.png"
+          DestinationFolder="$(_ModStageDir)"
+          SkipUnchangedFiles="true" />
+
+    <ItemGroup>
+      <_ModContentFiles Include="$(MSBuildProjectDirectory)\Data\**\*.*" />
+      <_ModShaderFiles Include="$(MSBuildProjectDirectory)\Shaders\**\*.*" />
+      <_ModBuiltPayloads Include="$(TargetDir)*.dll" />
+    </ItemGroup>
+
+    <Copy Condition="'@(_ModContentFiles)' != ''"
+          SourceFiles="@(_ModContentFiles)"
+          DestinationFiles="@(_ModContentFiles->'$(_ModStageDir)\Data\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <Copy Condition="'@(_ModShaderFiles)' != ''"
+          SourceFiles="@(_ModShaderFiles)"
+          DestinationFiles="@(_ModShaderFiles->'$(_ModStageDir)\Shaders\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <Copy SourceFiles="@(_ModBuiltPayloads)"
+          DestinationFolder="$(_ModStageAsmDir)"
+          SkipUnchangedFiles="true" />
+
+    <Message Importance="High" Text="  Staged mod '$(ModId)' -> $(_ModStageDir)" />
+  </Target>
+
+  <!-- Optional: pass -p:DeployMod=true to `dotnet build` to copy straight into your live Mods folder -->
+  <Target Name="DeployTorpediaModPackage" AfterTargets="StageTorpediaModPackage" Condition="'$(DeployMod)' == 'true' and '$(ModId)' != ''">
+    <Error Condition="'$(TorpediaModsDir)' == ''"
+           Text="DeployMod=true requires TorpediaModsDir to be set." />
+
+    <ItemGroup>
+      <_StagedModFiles Include="$(ModStageRoot)\$(ModId)\**\*.*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_StagedModFiles)"
+          DestinationFiles="@(_StagedModFiles->'$(TorpediaModsDir)\$(ModId)\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <Message Importance="High" Text="  Deployed mod '$(ModId)' -> $(TorpediaModsDir)\$(ModId)" />
+  </Target>
+</Project>
